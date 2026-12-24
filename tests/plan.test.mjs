@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  emptyPlan, sanitizePlan, isBlank, planFromExample, dateIssue, suggestMilestoneDates, weeksFor, currentWeek, spanWeeks, habitStartOf,
+  emptyPlan, sanitizePlan, isBlank, planFromExample, dateIssue, suggestMilestoneDates, weeksFor, currentWeek, rekeyCheckins, spanWeeks, habitStartOf,
   summary, nudges, mentionsHealth, planToText, exportJson, exportFileName, parseImport, LIMITS, STATUSES,
 } from "../lib/plan.mjs";
 import { EXAMPLES } from "../lib/examples.mjs";
@@ -16,7 +16,8 @@ test("emptyPlan starts on the given day and ends on the last day of week 12", ()
   assert.equal(spanWeeks(p), 12);
   assert.equal(p.habitStart, "2027-01-01"); // habits start Jan 1, 2027 unless changed
   assert.equal(weeksFor(p).length, 52);
-  assert.equal(weeksFor(p)[0].start, "2026-12-28"); // the Monday of that week
+  assert.equal(weeksFor(p)[0].start, "2027-01-01"); // week 1 begins on the habit start date
+  assert.equal(weeksFor(p)[0].range, "Jan 1 to Jan 7");
   assert.equal(emptyPlan("not a date").habitStart, "2027-01-01");
   assert.equal(emptyPlan("not a date").start, "");
 });
@@ -46,18 +47,28 @@ test("weeksFor: Monday starts, labels, across the March daylight-saving change",
   assert.ok(w.every((x) => new Date(x.start + "T00:00:00Z").getUTCDay() === 1));
 });
 
-test("weeksFor: counts 52 weeks from the habit start, a Wednesday gets a Monday-based first week", () => {
-  const p = plan({ habitStart: "2027-01-06" });
+test("weeksFor: 52 weeks of 7 days, the first beginning on the habit start date", () => {
+  const p = plan({ habitStart: "2027-01-06" }); // a Wednesday
   const w = weeksFor(p);
-  assert.equal(w[0].start, "2027-01-04");
+  assert.equal(w[0].start, "2027-01-06");
+  assert.equal(w[0].range, "Jan 6 to Jan 12");
   assert.equal(w.length, 52);
-  assert.equal(w[51].start, "2027-12-27");
+  assert.equal(w[51].start, "2027-12-29");
+  assert.ok(w.every((x, i) => i === 0 || new Date(x.start + "T00:00:00Z") - new Date(w[i - 1].start + "T00:00:00Z") === 7 * 86400000));
 });
 
 test("weeksFor: the habit start sets the schedule, not the plan dates", () => {
   const p = plan({ habitStart: "2027-02-10" });
-  assert.equal(weeksFor(p)[0].start, "2027-02-08");
+  assert.equal(weeksFor(p)[0].start, "2027-02-10");
   assert.equal(habitStartOf(p), "2027-02-10");
+});
+
+test("rekeyCheckins keeps each week's mark when the habit start moves", () => {
+  const p = plan({ habitStart: "2027-01-04", checkins: { "2027-01-04": { status: "on", note: "a" }, "2027-02-08": { status: "off", note: "b" } } });
+  const moved = rekeyCheckins(p, "2027-01-01");
+  assert.deepEqual(Object.keys(moved).sort(), ["2027-01-01", "2027-02-05"]);
+  assert.equal(moved["2027-02-05"].note, "b");
+  assert.deepEqual(rekeyCheckins({ ...p, checkins: moved, habitStart: "2027-01-01" }, "2027-01-04"), p.checkins);
 });
 
 test("weeksFor: falls back to the plan start, and is empty with no date at all", () => {
@@ -112,12 +123,12 @@ test("summary counts check-ins, milestones and days left", () => {
   assert.equal(summary(plan({ end: "" }), "2027-03-18").daysLeft, null);
 });
 
-test("sanitizePlan clamps lengths, removes control characters and keeps only real Monday check-ins", () => {
+test("sanitizePlan clamps lengths, removes control characters and keeps only check-ins keyed by real dates", () => {
   const p = sanitizePlan({
     resolution: "a".repeat(500), specific: "x\u0000y\u202ez", start: "2027-02-30", end: "2027-03-28",
     milestones: [{ title: "T".repeat(300), due: "2027-01-01", done: "yes" }],
     checkins: {
-      "2027-01-04": { status: "on", note: "ok" }, "2027-01-05": { status: "on", note: "a Tuesday" },
+      "2027-01-04": { status: "on", note: "ok" }, "2027-01-05": { status: "on", note: "any real date is kept" },
       "2027-01-11": { status: "bogus", note: "" }, "2027-01-18": { status: "off", note: "n".repeat(900) },
       "__proto__": { status: "on" }, "nope": { status: "on" }, "2027-01-25": "string",
     },
@@ -128,7 +139,7 @@ test("sanitizePlan clamps lengths, removes control characters and keeps only rea
   assert.equal(p.milestones.length, 3);
   assert.equal(p.milestones[0].title.length, LIMITS.milestone);
   assert.equal(p.milestones[0].done, false); // only true counts
-  assert.deepEqual(Object.keys(p.checkins).sort(), ["2027-01-04", "2027-01-18"]);
+  assert.deepEqual(Object.keys(p.checkins).sort(), ["2027-01-04", "2027-01-05", "2027-01-18"]);
   assert.equal(p.checkins["2027-01-18"].note.length, LIMITS.note);
   assert.equal({}.polluted, undefined);
 });
@@ -164,7 +175,7 @@ test("every example is complete, ordered, in range and passes its own nudges", (
     assert.equal(p.milestones.filter((m) => m.title).length, 3, ex.id);
     assert.equal(dateIssue(p), null, ex.id);
     assert.deepEqual(nudges(p), [], `${ex.id}: ${JSON.stringify(nudges(p))}`);
-    assert.equal(mentionsHealth(p), false, ex.id);
+    assert.equal(mentionsHealth(p), ex.id === "gym", ex.id); // the gym example shows the neutral note
     assert.equal(p.milestones[2].due, p.end, ex.id);
   }
   assert.equal(planFromExample("nope", "2027-01-04").resolution, "");

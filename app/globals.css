@@ -13,6 +13,8 @@
 @media (min-width: 600px) { .hero { grid-template-columns: 1.4fr 1fr; gap: var(--space-7); } }
 @media (prefers-reduced-motion: no-preference) {
   .trail-mark, .trail-flag { transform-box: fill-box; transform-origin: center bottom; animation: trail-pop var(--dur-slow) var(--ease-pop) both; animation-delay: calc(400ms + var(--i, 0) * 260ms); }
+  .trail-path { animation: trail-march 2.4s linear infinite; }
+  @keyframes trail-march { to { stroke-dashoffset: -28; } }
   @keyframes trail-pop { from { opacity: 0; transform: scale(0.4); } to { opacity: 1; transform: scale(1); } }
 }
 
@@ -60,6 +62,8 @@
 .sub { margin-top: var(--space-5); }
 
 /* Nudges */
+.tips-plain h2 { font-size: var(--text-lg, 1.125rem); margin-bottom: var(--space-2); }
+.tips-plain { padding: var(--space-2) 0; }
 .tip-list { margin: 0 0 var(--space-3); padding-left: var(--space-5); display: grid; gap: var(--space-2); }
 .notice { margin: 0 0 var(--space-3); padding: var(--space-3) var(--space-4); border-left: 4px solid var(--accent); background: var(--accent-soft); border-radius: var(--radius-md); max-width: none; font-size: var(--text-sm); }
 

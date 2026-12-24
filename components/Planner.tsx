@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { config } from "../lib/gift";
 import { localDate, addDays, daysBetween, formatLong } from "../lib/dates.mjs";
 import {
-  emptyPlan, sanitizePlan, isBlank, planFromExample, weeksFor, currentWeek, habitStartOf, spanWeeks, CHECKIN_WEEKS, summary, nudges, mentionsHealth, suggestMilestoneDates,
+  emptyPlan, sanitizePlan, isBlank, planFromExample, weeksFor, currentWeek, habitStartOf, rekeyCheckins, spanWeeks, CHECKIN_WEEKS, summary, nudges, mentionsHealth, suggestMilestoneDates,
   planToText, exportJson, exportFileName, parseImport, dateIssue, SMART_FIELDS, STATUSES, LIMITS, HEALTH_NOTE,
 } from "../lib/plan.mjs";
 import { EXAMPLES } from "../lib/examples.mjs";
@@ -65,6 +65,7 @@ export default function Planner() {
   const update = (patch: Partial<Plan>) => {
     const next = { ...plan, ...patch };
     if ("start" in patch && !("habitStart" in patch) && (!plan.habitStart || plan.habitStart === plan.start)) next.habitStart = next.start; // habits follow the start date until set on their own
+    if (habitStartOf(next) !== habitStartOf(plan) && !("checkins" in patch)) next.checkins = rekeyCheckins(plan, next.habitStart); // a week keeps its mark when the date moves
     setPlan(next);
     if ("start" in patch || "habitStart" in patch) setSel(currentWeek(next, today).index); // new dates, so show this week of the new plan
     clearStatus();
@@ -193,15 +194,6 @@ export default function Planner() {
           </fieldset>
         </form>
 
-        <section className="card tips" aria-labelledby="tips-title">
-          <h2 id="tips-title">A few things to look at</h2>
-          {tips.length === 0 ? <p className="help">Nothing to flag. These checks are simple rules, so they can miss things. You know your plan best.</p> : (
-            <ul className="tip-list">{tips.map((t) => <li key={t.id}>{t.text}</li>)}</ul>
-          )}
-          {health && <p className="notice" id="health-note">{HEALTH_NOTE}</p>}
-          <p className="help">These are suggestions to adapt, a starting point and not a verdict.</p>
-        </section>
-
         <section className="card" aria-labelledby="miles-title">
           <h2 id="miles-title"><span className="step">2</span> Set three milestones</h2>
           <p className="help">A milestone is a point on the way you can answer yes or no to, such as a number reached or a thing finished. Tick one when it is done.</p>
@@ -226,7 +218,7 @@ export default function Planner() {
           <div className="field">
             <label htmlFor="habit-start">Habits start on</label>
             <input id="habit-start" type="date" value={plan.habitStart} onChange={(e) => update({ habitStart: e.target.value })} aria-describedby="habit-start-help" />
-            <p id="habit-start-help" className="help">The day your habits kick in. The {CHECKIN_WEEKS} check-in weeks below count from the Monday of that week.</p>
+            <p id="habit-start-help" className="help">The day your habits kick in. Week 1 begins on this date, and the {CHECKIN_WEEKS} check-in weeks below run from there.</p>
           </div>
           {!week ? <p className="help">Pick a date for Habits start on, or a start date above, and the {CHECKIN_WEEKS} weeks appear here.</p> : (
             <>
@@ -308,6 +300,15 @@ export default function Planner() {
             {canSave ? <>Your plan stays on this device, in this browser, and is never sent anywhere. {restored && "Restored from your last visit. "}Clearing your browser data removes it, so export a copy you want to keep.</> : <>Saving is turned off in this browser (private mode, for example), so your plan will be gone when you close the page. Export it to keep a copy. It is never sent anywhere.</>}
           </p>
           <button type="button" className="btn btn--ghost" onClick={() => setConfirm({ kind: "reset" })}>Clear this plan</button>
+        </section>
+
+        <section className="tips-plain" aria-labelledby="tips-title">
+          <h2 id="tips-title">A few things to look at</h2>
+          {tips.length === 0 ? <p className="help">Nothing to flag. These checks are simple rules, so they can miss things. You know your plan best.</p> : (
+            <ul className="tip-list">{tips.map((t) => <li key={t.id}>{t.text}</li>)}</ul>
+          )}
+          {health && <p className="notice" id="health-note">{HEALTH_NOTE}</p>}
+          <p className="help">These are suggestions to adapt, a starting point and not a verdict.</p>
         </section>
 
         <aside className="card sibling" aria-label="More from the series">
