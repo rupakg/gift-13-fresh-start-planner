@@ -48,7 +48,7 @@ export default function PrintSheet({ plan }: { plan: Plan }) {
               const c = plan.checkins[w.start];
               return (
                 <tr key={w.start}>
-                  <td className="p-wk"><strong>{w.n}</strong> <span>{w.range}</span></td>
+                  <td className="p-wk"><strong>{w.n}</strong>&ensp;{w.range}</td>
                   {STATUSES.map((s) => <td key={s.id} className="p-st"><Box on={c?.status === s.id} /></td>)}
                   <td>{c?.note}</td>
                 </tr>

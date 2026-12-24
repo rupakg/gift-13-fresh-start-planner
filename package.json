@@ -10,7 +10,8 @@
     "lint": "next lint",
     "check": "node scripts/check-repo.mjs",
     "test": "node --test tests/",
-    "start": "npx serve out"
+    "start": "npx serve out",
+    "browser-check": "node --experimental-websocket scripts/browser-check.mjs"
   },
   "dependencies": {
     "next": "^15.0.0",

@@ -40,7 +40,7 @@ export default function Planner() {
     setCanSave(storage !== null);
     const saved = loadPlan(storage);
     const p = saved ?? emptyPlan(t);
-    if (saved) setRestored(true);
+    if (saved) { setRestored(true); if (!p.start && !p.end) { const d = emptyPlan(t); p.start = d.start; p.end = d.end; } } // a saved plan with no dates gets the default dates
     setPlan(p);
     const cw = currentWeek(p, t);
     setSel(cw.index);
@@ -62,7 +62,12 @@ export default function Planner() {
   const checkin = week ? plan.checkins[week.start] ?? { status: "", note: "" } : { status: "", note: "" };
 
   const clearStatus = () => { setStatus(""); setDataStatus(""); setFallback(false); };
-  const update = (patch: Partial<Plan>) => { setPlan((p) => ({ ...p, ...patch })); clearStatus(); };
+  const update = (patch: Partial<Plan>) => {
+    const next = { ...plan, ...patch };
+    setPlan(next);
+    if ("start" in patch || "end" in patch) setSel(currentWeek(next, today).index); // new dates, so show this week of the new plan
+    clearStatus();
+  };
   const setText = (k: Textual) => (v: string) => update({ [k]: v } as Partial<Plan>);
   const setMilestone = (i: number, patch: Partial<Plan["milestones"][number]>) =>
     update({ milestones: plan.milestones.map((m, j) => (j === i ? { ...m, ...patch } : m)) });

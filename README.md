@@ -1,59 +1,61 @@
-# Next.js template (static export)
+# Fresh Start Planner (Gift 13)
 
-![App preview](og/og.png)
+![Fresh Start Planner preview](og/og.png)
 
-Base for the four Next.js gift apps (Thank-You Notes, Fresh Start Planner, Elf Workshop, AI Adoption Roadmap). Same tokens, shell, footer (including the centered author credit and Follow row, from `author` in `lib/series-config.json`), config, meta and data pattern as the plain template. No backend, no API keys, no third-party scripts. MIT licensed.
+Turn a New Year resolution into a plan. Write it in SMART fields, set three milestones, check in week by week, and print a clean one-page copy. Free, MIT licensed, provided as-is. A starting point, not a verdict, and no health, medical or weight advice.
 
-## Use it
+Part of the Playing Santa: Gifts Unwrapped series. Find every gift at the [Gifting Apps Hub](https://playing-santa-hub.vercel.app/).
 
-1. Copy this folder to `apps/gift-NN-<slug>/` (push-ready as its own repo). Then rename the package: `npm pkg set name=gift-NN-<slug>` and `npm install --package-lock-only` so `package-lock.json` follows (same name as the folder and GitHub repo; never leave `playing-santa-gift-nextjs`). `npm run check` fails if the name is wrong.
-2. Run `npm pkg set name=gift-NN-<slug>`. The gift number is read from the package name (see `next.config.mjs`); skin, accent, title and footer badge follow from `lib/series-config.json`.
-3. Replace the `REPLACE` text in `app/layout.tsx` and `app/page.tsx`; build the app in `app/` and `components/`.
-4. `npm install`, then `npm run dev`. Before pushing: `npm run lint`, `npm run build` (static export to `out/`), `npm run check`.
+Try it: [Fresh Start Planner](https://gift-13-fresh-start-planner.vercel.app/)
 
-## Configuration
+**Your plan stays on your device.** It is saved in this browser's `localStorage` and the app sends nothing anywhere. Clearing browser data, using a private window, or switching device or browser removes it, so export a copy you want to keep.
 
-- `output: 'export'` and `images.unoptimized: true` in `next.config.mjs`.
-- Framer Motion is available but optional (`components/FadeRise.tsx` shows the pattern with `useReducedMotion`). Remove the dependency if unused. Animate transform and opacity only.
-- Interactive pieces are isolated client components (`"use client"`); layout and pages stay server components.
+## How to use
 
-## Shared files (do not edit the copies)
+1. Optional. Under **Start from an example**, press one (such as **Read more books** or **Save for a trip**) to fill the fields with a sample plan, then change the words to fit. If a plan is already there, confirm with **Replace my plan** or press **Keep my plan**.
+2. Under **Write your resolution**, type the goal in **My resolution, in one sentence**, then fill **Specific**, **Measurable**, **Achievable** and **Relevant**.
+3. Under **Time-bound**, pick a **Start date** and **End date**, or set a **Start date** and press **8 weeks**, **12 weeks** or **16 weeks**.
+4. Read **A few things to look at** for gentle nudges, such as a goal that is hard to measure.
+5. Under **Set three milestones**, type **Milestone 1**, **Milestone 2** and **Milestone 3**, each with an optional **Due date**. Press **Space the dates evenly** to spread them across the plan. Tick a milestone when it is done.
+6. Under **Check in each week**, pick a week from the strip (or **Go to this week**), choose **On track**, **Partly** or **Off track** under **How did this week go?**, and add **One line about the week** if wanted. **Previous week** and **Next week** move along the plan.
+7. **Where you are** shows weeks checked in, how many were on track, and milestones done.
+8. Under **Print, copy or save**, press **Print the plan** for a one-page sheet with a weekly table (A4 or Letter). With nothing written, it prints as a blank worksheet to fill in by hand. **Copy as text** copies the plan as plain text.
+9. Under **Back up or move your plan**, press **Export JSON** to save a copy and **Import JSON** to load a saved copy (after confirming that it replaces the current plan).
+10. **Clear this plan** removes everything from this browser after one more confirmation.
 
-`lib/series-config.json` and `lib/series-config.ts`, `app/tokens/*` (tokens, motion primitives, `graphics.js`), `scripts/check-repo.mjs`. Edit the sources in `templates/` and run `python execution/scripts/holiday_sync_templates.py`. Tokens are frozen at end of Dec 14.
+## Stack
 
-## Data and Open Graph
+Next.js (static export), React and TypeScript from the series template, with the shared Playing Santa tokens and footer. No backend, no database, no third-party scripts, no API keys, system fonts only. The plan logic is a small pure engine (`lib/plan.mjs`) with date helpers (`lib/dates.mjs`), sample plans (`lib/examples.mjs`) and storage (`lib/store.mjs`). The plan is stored in `localStorage` under `fresh-start-planner.plan.v1`. A note beside any goal that mentions health or weight points to a qualified professional and gives no advice. A web app manifest (`public/manifest.webmanifest`) makes the app installable, and a service worker (`public/sw.js`) keeps the page for offline use. Motion uses transform and opacity only and is off under reduced motion. Print output comes from a dedicated print sheet (`components/PrintSheet.tsx`).
 
-`data/*.json` carry `dataAsOf`; render it with `<DataAsOf />`. OG image slot: `public/og/og.png` (1200 x 630); set `appUrl` in config (until then the layout falls back to the planned `https://gift-NN-slug.vercel.app`). Never change the image after release.
+## Run it
+
+```
+npm install
+npm run dev -- -p 9013        # then open http://localhost:9013
+npm run build                 # static export to out/
+cd out && python3 -m http.server 9013   # serve the built site, then open http://localhost:9013
+npm test                      # plan engine, dates and storage tests (node:test, Node 20+)
+npm run lint
+npm run check                 # repo check: LICENSE, README, disclaimer, no third-party scripts, key scan
+npm run browser-check         # optional: drives headless Chrome against out/ (run npm run build first)
+```
+
+## Export format
+
+Export files are JSON named `fresh-start-plan-YYYY-MM-DD.json`. Import reads only the known plan fields, trims them to their limits, and never inserts text from a file as markup. Files over 64 KB are refused.
+
+## Files
+
+- `lib/plan.mjs` the pure plan engine (no DOM) for fields, weeks, summary, nudges, text, export and import; `lib/dates.mjs` local date math; `lib/examples.mjs` the sample plans; `lib/store.mjs` saving and clearing (safe when storage is blocked)
+- `components/Planner.tsx` the form, milestones, weekly check-in and data tools; `components/PrintSheet.tsx` the print layout; `components/Graphics.tsx` and `components/Trail.tsx` the art; `components/RegisterSW.tsx` and `public/sw.js` offline support
+- `public/manifest.webmanifest` and `public/icons/` the install icons
+- `lib/series-config.*`, `app/tokens/`, `scripts/check-repo.mjs` come from the Next.js template (do not edit)
+- `og/og.png` original Open Graph image (1200 x 630); its OG tags point at https://gift-13-fresh-start-planner.vercel.app/
 
 ## Attributions
 
-List any third-party art, fonts or code here (none by default).
-
-## Responsive checklist
-
-- [ ] Viewport meta (`width=device-width, initial-scale=1, viewport-fit=cover`) or Next.js `viewport` export present (enforced by `check-repo.mjs`).
-- [ ] No horizontal scroll at 320 px wide; test 320, 375, 414, 768.
-- [ ] Mobile-first CSS; breakpoints 360, 600, 900 px; fluid type and spacing from tokens.
-- [ ] Tap targets at least 44x44 px (`--tap`); spacing between adjacent targets.
-- [ ] Inputs at 16 px font-size minimum (no iOS zoom).
-- [ ] `100dvh`, never `100vh`; safe-area insets respected (`--safe-*`).
-- [ ] Canvas sized with `fitCanvas()` (devicePixelRatio); SVG uses viewBox and `width: 100%`.
-- [ ] Every hover effect has a touch equivalent (`:active` or `:focus-visible`); use `@media (hover: hover)`.
-- [ ] Print output unchanged.
-- [ ] Checked on a real phone before release (not done by the foundation build).
+All graphics (trail art, Open Graph image, icons) are original inline SVG; no third-party fonts, images or code. System fonts only.
 
 ## License
 
 MIT, see `LICENSE`. Hosting: Vercel (`*.vercel.app`); `vercel.json` sets a Content-Security-Policy limited to self (inline scripts are allowed because Next.js emits them).
-
-## App README (required in every gift repo)
-
-Each gift's README starts with its title, a one-paragraph description, then these lines, each on its own line:
-
-```
-Part of the Playing Santa: Gifts Unwrapped series. Find every gift at the [Gifting Apps Hub](https://playing-santa-hub.vercel.app/).
-
-Try it: [<App name>](https://gift-NN-<slug>.vercel.app/)
-```
-
-Then a `## How to use` section (numbered, step by step, using the exact button and field names from the UI, with separate sender and receiver paths where the app has both), placed before `## Stack`. Take the hub and app URLs from `series-config.json`; fill the app link once the Vercel URL exists.
