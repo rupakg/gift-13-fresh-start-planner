@@ -122,12 +122,12 @@ check(await ev(`!document.querySelector('[role=alertdialog]')`) && (await val("#
 await clickText("Read more books"); await clickText("Replace my plan");
 check((await val("#resolution")) === "Read one book a month", "Replace my plan loads the example");
 // every example loads and has no nudges
-for (const label of ["Save for a trip", "Learn a language basics", "Start a hobby", "Tidy one space", "Stay in touch", "Write a short story", "Practice a skill", "Grow something", "Read more books"]) {
+for (const label of ["Save for a trip", "Learn a language basics", "Start a hobby", "Tidy one space", "Stay in touch", "Write a short story", "Practice a skill", "Grow something", "Learn an instrument", "Start a blog", "Read more books"]) {
   await clickText(label); if (await ev(`!!document.querySelector('[role=alertdialog]')`)) await clickText("Replace my plan");
   const ok = (await text(".tips")).includes("Nothing to flag") && !(await ev(`!!document.getElementById("health-note")`)) && (await val("#specific")).length > 20;
   if (!ok) check(false, `example "${label}" loads cleanly`);
 }
-check(true, "all eight examples load without nudges or health notes");
+check(true, "all eleven examples load without nudges or health notes");
 
 // Milestones
 await openFresh(); await setVal("#start", "2027-01-04"); await setVal("#end", "2027-03-28");
@@ -140,7 +140,7 @@ await setVal("#m-due-0", "2027-03-30"); await setVal("#m-due-2", "2027-03-28");
 check((await text(".tips")).includes("out of order"), "out-of-order milestone dates are flagged");
 
 // Weekly check-in (today is Wed 2027-02-10; plan starts Mon 2027-01-04, so this week is week 6)
-await openFresh(); await setVal("#start", "2027-01-04"); await setVal("#end", "2027-03-28"); await sleep(150);
+await openFresh(); await setVal("#start", "2027-01-04"); await setVal("#end", "2027-03-28"); await setVal("#habit-start", "2027-01-04"); await sleep(150);
 check(await ev(`document.querySelectorAll(".strip .wk").length === 52 && document.querySelector('.wk[aria-pressed="true"]').textContent.startsWith("6")`), "52 week buttons; this week (week 6) is selected on load");
 check((await text("#wk-head")).includes("Week 6") && (await text("#wk-head")).includes("Feb 8 to Feb 14") && (await text("#wk-head")).includes("This week"), "heading shows Week 6, its date range and the This week badge");
 check(await ev(`document.querySelector('.wk[aria-pressed="true"]').getAttribute("aria-label")`) === "Week 6, Feb 8 to Feb 14, not checked in, this week", "the selected week button has a full accessible name");
@@ -272,7 +272,7 @@ for (const [label, [w, h]] of [["a4", A4], ["letter", LETTER]]) {
   if (pdfTools) {
     check(p.pages <= 3, `${label}: the 52-week plan prints on 3 pages or fewer (${p.pages}; ${p.size})`);
     check(p.text.includes("Fresh Start Plan") && p.text.includes("Read one book a month") && p.text.includes("Specific") && p.text.includes("Time-bound") && p.text.includes("Three milestones") && p.text.includes("Book") || p.text.includes("Finish book one"), `${label}: PDF has the title, resolution, SMART rows and milestones`);
-    check(p.text.includes("Weekly check-in") && p.text.includes("Jan 4 to Jan 10") && p.text.includes("Dec 27 to Jan 2") && p.text.includes("Finished chapter four."), `${label}: PDF has all 52 weeks and the saved note`);
+    check(p.text.includes("Weekly check-in") && p.text.includes("Jan 4 to Jan 10") && p.text.includes("Dec 20 to Dec 26") && p.text.includes("Finished chapter four."), `${label}: PDF has all 52 weeks and the saved note`);
     check(!p.text.includes("Print the plan") && !p.text.includes("Start from an example") && !p.text.includes("Skip to content") && !p.text.includes("A few things to look at"), `${label}: PDF has none of the screen controls`);
     check(p.text.replace(/\s+/g, " ").includes(CONFIG.disclaimer), `${label}: PDF carries the as-is disclaimer`);
   } else check(true, `${label}: PDF written (pdfinfo and pdftotext not installed, text checks skipped)`);
@@ -288,7 +288,7 @@ if (pdfTools) {
 const blank = await pdf("plan-blank-a4", ...A4, async () => { await openFresh(); await sleep(300); });
 if (pdfTools) check(blank.pages <= 3 && blank.text.includes("Fresh Start Plan") && blank.text.includes("My resolution") && blank.text.includes("Three milestones"), `a blank plan prints as a worksheet (${blank.pages} pages)`);
 // no-weeks case (invalid dates) prints a 12-row blank check-in table
-const nodates = await pdf("plan-nodates-a4", ...A4, async () => { await setVal("#start", ""); await sleep(200); });
+const nodates = await pdf("plan-nodates-a4", ...A4, async () => { await setVal("#start", ""); await setVal("#habit-start", ""); await sleep(200); });
 if (pdfTools) check(nodates.pages <= 2 && nodates.text.includes("Weekly check-in") && nodates.text.includes("Partly"), `invalid dates print a blank weekly table (${nodates.pages} pages)`);
 // Check-in states are drawn on paper: render page 1 as an image
 if (pdfTools) { spawnSync("pdftoppm", ["-png", "-r", "70", "-f", "1", "-l", "1", join(out, "plan-a4.pdf"), join(out, "plan-a4")]); spawnSync("pdftoppm", ["-png", "-r", "70", "-f", "1", "-l", "2", join(out, "plan-long-letter.pdf"), join(out, "plan-long-letter")]); }

@@ -6,7 +6,7 @@ import {
 } from "../lib/plan.mjs";
 import { EXAMPLES } from "../lib/examples.mjs";
 
-const plan = (over = {}) => sanitizePlan({ ...emptyPlan("2027-01-04"), ...over });
+const plan = (over = {}) => sanitizePlan({ ...emptyPlan("2027-01-04"), habitStart: "2027-01-04", ...over });
 
 test("emptyPlan starts on the given day and ends on the last day of week 12", () => {
   const p = emptyPlan("2027-01-04");
@@ -14,8 +14,10 @@ test("emptyPlan starts on the given day and ends on the last day of week 12", ()
   assert.equal(p.end, "2027-03-28"); // 83 days later, a Sunday
   assert.equal(p.milestones.length, 3);
   assert.equal(spanWeeks(p), 12);
-  assert.equal(p.habitStart, "2027-01-04");
+  assert.equal(p.habitStart, "2027-01-01"); // habits start Jan 1, 2027 unless changed
   assert.equal(weeksFor(p).length, 52);
+  assert.equal(weeksFor(p)[0].start, "2026-12-28"); // the Monday of that week
+  assert.equal(emptyPlan("not a date").habitStart, "2027-01-01");
   assert.equal(emptyPlan("not a date").start, "");
 });
 
