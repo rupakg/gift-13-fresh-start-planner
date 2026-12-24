@@ -124,6 +124,11 @@
   .site-main { padding: 0; }
   .container, .container--narrow { max-width: none; padding: 0; }
   .print-sheet { display: block; font-size: 10.5pt; line-height: 1.3; color: #000; }
+  .p-head { display: flex; align-items: center; justify-content: space-between; gap: 6mm; margin: 0 0 3mm; break-inside: avoid; }
+  .p-head .p-title { margin: 0; }
+  .p-art { width: 30mm; flex: none; }
+  .p-art .trail, .p-art .trail * { animation: none !important; opacity: 1; transform: none; }
+  .p-art svg { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   .p-title { font-size: 19pt; margin: 0 0 3mm; letter-spacing: 0; }
   .p-resolution { display: grid; grid-template-columns: auto 1fr; gap: 3mm; align-items: end; max-width: none; margin: 0 0 4mm; }
   .p-label { font-weight: 700; }

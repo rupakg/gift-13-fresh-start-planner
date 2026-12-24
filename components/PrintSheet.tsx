@@ -1,4 +1,5 @@
 import { config } from "../lib/gift";
+import Trail from "./Trail";
 import { SMART_FIELDS, STATUSES, weeksFor, sanitizePlan, withoutSamples } from "../lib/plan.mjs";
 import { formatLong } from "../lib/dates.mjs";
 
@@ -17,7 +18,7 @@ export default function PrintSheet({ plan: full }: { plan: Plan }) {
   ];
   return (
     <section className="print-sheet">
-      <h1 className="p-title">Fresh Start Plan</h1>
+      <div className="p-head"><h1 className="p-title">Fresh Start Plan</h1><div className="p-art" aria-hidden="true"><Trail /></div></div>
       <p className="p-resolution"><span className="p-label">My resolution</span><span className="p-value">{plan.resolution}</span></p>
       <table className="p-table p-smart">
         <tbody>

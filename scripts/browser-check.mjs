@@ -261,6 +261,7 @@ await ev(`document.querySelector('input[name="wk-status"][value="on"]').click()`
 await ev(`document.querySelectorAll(".mile input[type=checkbox]")[0].click()`);
 await send("Emulation.setEmulatedMedia", { media: "print" }); await sleep(200);
 check(await ev(`getComputedStyle(document.querySelector(".planner")).display === "none" && getComputedStyle(document.querySelector(".site-header")).display === "none" && getComputedStyle(document.querySelector(".site-footer")).display === "none" && getComputedStyle(document.querySelector(".print-sheet")).display === "block" && getComputedStyle(document.querySelector(".hero")).display === "none"`), "print media shows only the plan sheet");
+check(await ev(`(() => { const a = document.querySelector(".print-sheet .p-art svg"); if (!a) return false; const r = a.getBoundingClientRect(); return r.width > 80 && r.height > 50 && [...a.querySelectorAll(".trail-mark, .trail-flag")].every((n) => getComputedStyle(n).opacity === "1"); })()`), "print sheet shows the header icon with all markers visible");
 await send("Emulation.setEmulatedMedia", { media: "" });
 check(await ev(`getComputedStyle(document.querySelector(".print-sheet")).display === "none"`), "the print sheet is hidden on screen");
 async function pdf(name, w, h, prep) {
