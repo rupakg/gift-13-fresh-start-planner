@@ -1,0 +1,3 @@
+/* App-specific styles. Use token variables only; no hard-coded colors. */
+.share { margin-top: var(--space-6); display: grid; gap: var(--space-3); justify-items: start; }
+.share input { width: 100%; max-width: 32rem; }
