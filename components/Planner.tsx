@@ -24,6 +24,7 @@ export default function Planner() {
   const [ready, setReady] = useState(false);
   const [canSave, setCanSave] = useState(true);
   const [restored, setRestored] = useState(false);
+  const [picked, setPicked] = useState("read"); // the example shown as selected
   const [sel, setSel] = useState(0);
   const [status, setStatus] = useState("");
   const [dataStatus, setDataStatus] = useState("");
@@ -87,6 +88,7 @@ export default function Planner() {
 
   function loadExample(id: string) {
     const p = planFromExample(id, plan.start || today);
+    setPicked(id);
     setPlan(p); setConfirm(null); clearStatus();
     setSel(currentWeek(p, today).index);
     setStatus("Example loaded. Change any box to make it yours.");
@@ -101,7 +103,7 @@ export default function Planner() {
   function startOver() {
     clearPlan(getStorage());
     const p = emptyPlan(today);
-    setPlan(p); setSel(0); setConfirm(null); setRestored(false); clearStatus();
+    setPlan(p); setSel(0); setConfirm(null); setRestored(false); setPicked("read"); clearStatus();
     setStatus("Plan cleared. You can start again.");
   }
 
@@ -136,7 +138,7 @@ export default function Planner() {
     if (isBlank(plan)) applyImport(r.plan); else setConfirm({ kind: "import", plan: r.plan });
   }
   function applyImport(p: Plan) {
-    setPlan(p); setConfirm(null); setSel(currentWeek(p, today).index); clearStatus();
+    setPlan(p); setConfirm(null); setSel(currentWeek(p, today).index); clearStatus(); setPicked("");
     setDataStatus("Plan imported from the file.");
   }
 
@@ -151,7 +153,7 @@ export default function Planner() {
           <h2 id="examples-title">Start from an example</h2>
           <p className="help">Not sure where to begin? Pick one to fill in every box, then change what you like. Or skip this and write your own below.</p>
           <div className="chip-row">
-            {EXAMPLES.map((e) => <button key={e.id} type="button" className="chipbtn" onClick={() => askExample(e.id)}>{e.label}</button>)}
+            {EXAMPLES.map((e) => <button key={e.id} type="button" className="chipbtn" aria-pressed={picked === e.id} onClick={() => askExample(e.id)}>{e.label}</button>)}
           </div>
         </section>
 

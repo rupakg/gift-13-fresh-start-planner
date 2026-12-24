@@ -38,14 +38,15 @@
 .issue { margin: var(--space-3) 0 0; font-size: var(--text-sm); color: var(--text); max-width: none; }
 .chip-row { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .chipbtn { min-height: var(--tap); padding: var(--space-2) var(--space-4); border: 1px solid color-mix(in srgb, var(--text) 35%, var(--bg)); border-radius: var(--radius-pill); background: var(--surface); color: var(--text); font: inherit; font-weight: 500; cursor: pointer; touch-action: manipulation; transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out); }
+.chipbtn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
 .chipbtn:active { transform: scale(0.98); }
 .chipbtn:disabled { opacity: 0.5; cursor: not-allowed; }
-@media (hover: hover) and (pointer: fine) { .chipbtn:not(:disabled):hover { background: var(--accent-soft); border-color: var(--accent); } }
+@media (hover: hover) and (pointer: fine) { .chipbtn:not(:disabled):not([aria-pressed="true"]):hover { background: var(--accent-soft); border-color: var(--accent); } }
 
 /* Choice chips (radio inputs, visually hidden, label is the 44px target) */
 .chip { display: block; margin: 0; font-weight: 500; cursor: pointer; }
 .chip span { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--tap); padding: var(--space-2) var(--space-4); border: 1px solid color-mix(in srgb, var(--text) 35%, var(--bg)); border-radius: var(--radius-pill); background: var(--surface); color: var(--text); transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out); }
-.chip input:checked + span { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+.chip input:checked + span { background: var(--accent-soft); border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); color: var(--text); font-weight: 600; }
 .chip input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 3px; }
 .chip:active span { transform: scale(0.98); }
 @media (hover: hover) and (pointer: fine) { .chip input:not(:checked) + span:hover { background: var(--accent-soft); border-color: var(--accent); } }
@@ -85,8 +86,15 @@
 .wk-now { position: absolute; left: 50%; bottom: 3px; width: 1.25rem; height: 3px; margin-left: -0.625rem; border-radius: var(--radius-pill); background: var(--accent); }
 .wk[aria-pressed="true"] .wk-now { background: var(--on-accent); }
 .dot { display: inline-block; flex: none; color: var(--accent); }
+:root { --st-off: #B3261E; --st-partly: #B7791F; }
 .dot--none { color: var(--muted); }
-.chip input:checked + span .dot { color: var(--on-accent); }
+.dot--on { color: var(--accent); }
+.dot--off { color: var(--st-off); }
+.dot--partly { color: var(--muted); }
+.dot-g { fill: var(--accent); }
+.dot-a { fill: var(--st-partly); }
+.wk[aria-pressed="true"] .dot--partly .dot-g { fill: var(--on-accent); }
+
 @media (hover: hover) and (pointer: fine) { .wk[aria-pressed="false"]:hover { background: var(--accent-soft); border-color: var(--accent); } }
 .week-panel { border-top: 1px solid var(--border); padding-top: var(--space-4); display: grid; gap: var(--space-4); }
 .wk-head h3 { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); }
@@ -104,7 +112,9 @@
 .stats dd { margin: 0; font-size: var(--text-xl); font-weight: 700; letter-spacing: var(--tracking-tight); }
 @media (min-width: 600px) { .stats { grid-template-columns: repeat(4, 1fr); } }
 .tap-link { display: inline-flex; align-items: center; min-height: var(--tap); }
-.sibling .help { margin: 0; }
+.sibling { background: var(--accent-soft); border: 1px solid var(--accent); border-left-width: 6px; padding: var(--space-5); }
+.sibling .help { margin: 0; color: var(--text); font-size: var(--text-base); }
+.sibling .tap-link { font-weight: 700; }
 
 /* Print: only the plan sheet. Works on A4 and Letter (no fixed paper size). Black on white on purpose (ink and photocopies). */
 @page { margin: 10mm; }
