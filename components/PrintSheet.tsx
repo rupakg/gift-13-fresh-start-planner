@@ -1,5 +1,5 @@
 import { config } from "../lib/gift";
-import { SMART_FIELDS, STATUSES, weeksFor, sanitizePlan } from "../lib/plan.mjs";
+import { SMART_FIELDS, STATUSES, weeksFor, sanitizePlan, withoutSamples } from "../lib/plan.mjs";
 import { formatLong } from "../lib/dates.mjs";
 
 type Plan = ReturnType<typeof sanitizePlan>;
@@ -7,7 +7,8 @@ type Plan = ReturnType<typeof sanitizePlan>;
 function Box({ on }: { on: boolean }) { return <span className={`pbox${on ? " pbox--on" : ""}`} aria-hidden="true" />; }
 
 // The printable plan. Hidden on screen, the only thing shown when printing. A blank plan prints as a worksheet to fill in by hand.
-export default function PrintSheet({ plan }: { plan: Plan }) {
+export default function PrintSheet({ plan: full }: { plan: Plan }) {
+  const plan = withoutSamples(full); // untouched sample text stays off the printed worksheet
   const weeks = weeksFor(plan);
   const hasDates = Boolean(plan.start && plan.end);
   const rows = [

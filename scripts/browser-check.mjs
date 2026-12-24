@@ -85,13 +85,11 @@ check(await ev(`!!document.querySelector(".site-footer a[href*='opensource.org']
 check(await ev(`!!document.querySelector(".skip-link[href='#main']") && !!document.getElementById("main")`), "skip link present");
 
 // Blank start: nudges, health note, dates
-check((await text(".tips-plain")).includes("Start with one sentence"), "blank plan nudges to write the resolution");
+check((await ev(`document.getElementById("resolution").value`)) === "Read one book a month" && (await ev(`!document.getElementById("resolution").placeholder`)) && (await val("#specific")).startsWith("Read for 20 minutes") && (await val("#m-title-1")) === "Halfway there", "a new plan starts with editable sample text, not placeholders");
+check((await text("#smart-title + .help")).startsWith("Start with one sentence for the resolution. It can be rough. These are suggestions to adapt, a starting point and not a verdict."), "the help text sits under Write your resolution");
+check(await ev(`!document.querySelector(".tips-plain") && !document.body.innerText.includes("A few things to look at")`), "the A few things to look at panel is gone");
 await setVal("#resolution", "Be better with money");
-check((await text(".tips-plain")).includes("hard to count"), "vague words get a nudge");
-await setVal("#measurable", "lots of savings");
-check((await text(".tips-plain")).includes("usually has a number"), "measurable without a number gets a nudge");
 await setVal("#measurable", "$50 a week");
-check(!(await text(".tips-plain")).includes("usually has a number"), "adding a number clears that nudge");
 check(!(await ev(`!!document.getElementById("health-note")`)), "no health note for a money plan");
 await setVal("#resolution", "Exercise more");
 check(await ev(`!!document.getElementById("health-note")`) && (await text("#health-note")).includes("no health, medical or weight advice"), "a health word shows the neutral note (not a block)");
@@ -112,7 +110,7 @@ check((await val("#end")) === "2027-05-23" && (await text("#date-issue")).starts
 await openFresh();
 await clickText("Save for a trip"); await sleep(150);
 check((await val("#resolution")) === "Save for a weekend trip" && (await val("#measurable")).includes("$50 a week") && (await val("#m-title-0")) === "$200 saved", "an example fills the fields");
-check(await ev(`document.querySelectorAll(".strip .wk").length === 52`) && (await text(".tips-plain")).includes("Nothing to flag"), "example from a Wednesday: 52 check-in weeks and no nudges");
+check(await ev(`document.querySelectorAll(".strip .wk").length === 52`), "example from a Wednesday: 52 check-in weeks");
 check(await ev(`!document.getElementById("health-note")`), "no health note on any example");
 check(await ev(`document.querySelector('[role=alertdialog]') === null`), "an untouched blank plan is replaced without asking");
 await clickText("Read more books");
@@ -120,16 +118,16 @@ check(await ev(`!!document.querySelector('[role=alertdialog]')`) && (await val("
 await clickText("Keep my plan");
 check(await ev(`!document.querySelector('[role=alertdialog]')`) && (await val("#resolution")) === "Save for a weekend trip", "Keep my plan closes the question");
 await clickText("Read more books"); await clickText("Replace my plan");
-check((await val("#resolution")) === "Read one book a month", "Replace my plan loads the example");
+check((await val("#resolution")) === "Read twelve books this year", "Replace my plan loads the example");
 // every example loads and has no nudges
 for (const label of ["Save for a trip", "Learn a language basics", "Start a hobby", "Tidy one space", "Stay in touch", "Write a short story", "Practice a skill", "Grow something", "Learn an instrument", "Start a blog", "Read more books"]) {
   await clickText(label); if (await ev(`!!document.querySelector('[role=alertdialog]')`)) await clickText("Replace my plan");
-  const ok = (await text(".tips-plain")).includes("Nothing to flag") && !(await ev(`!!document.getElementById("health-note")`)) && (await val("#specific")).length > 20;
+  const ok = !(await ev(`!!document.getElementById("health-note")`)) && (await val("#specific")).length > 20;
   if (!ok) check(false, `example "${label}" loads cleanly`);
 }
 await clickText("Go to the gym"); if (await ev(`!!document.querySelector('[role=alertdialog]')`)) await clickText("Replace my plan");
-check((await val("#resolution")) === "Go to the gym three times a week" && await ev(`!!document.getElementById("health-note")`) && (await text(".tips-plain")).includes("Nothing to flag"), "the gym example loads, with the neutral no-advice note shown");
-check(await ev(`(() => { const t = document.querySelector(".tips-plain"), p = document.querySelector("#out-title"); return !!t && !!p && (t.compareDocumentPosition(p) & Node.DOCUMENT_POSITION_PRECEDING) !== 0; })()`), "A few things to look at sits below Print, copy or save");
+check((await val("#resolution")) === "Go to the gym three times a week" && await ev(`!!document.getElementById("health-note")`) && (await text("#health-note")).includes("no health, medical or weight advice"), "the gym example loads, with the neutral no-advice note shown");
+
 check(await ev(`getComputedStyle(document.querySelector(".trail-path")).animationName === "trail-march"`), "the dotted trail line is animated");
 check(true, "all eleven examples load without nudges or health notes");
 
@@ -141,7 +139,7 @@ check((await val("#m-due-0")) === "2027-02-01" && (await val("#m-due-1")) === "2
 await ev(`document.querySelectorAll(".mile input[type=checkbox]")[0].click()`);
 check(await ev(`document.querySelectorAll(".mile input[type=checkbox]")[0].checked`) && (await text(".stats")).includes("1 of 3"), "ticking a milestone updates the summary");
 await setVal("#m-due-0", "2027-03-30"); await setVal("#m-due-2", "2027-03-28");
-check((await text(".tips-plain")).includes("out of order"), "out-of-order milestone dates are flagged");
+
 
 // Weekly check-in (today is Wed 2027-02-10; plan starts Mon 2027-01-04, so this week is week 6)
 await openFresh(); await setVal("#start", "2027-01-04"); await setVal("#end", "2027-03-28"); await setVal("#habit-start", "2027-01-04"); await sleep(150);
@@ -170,27 +168,27 @@ check(!(await stored()).plan.checkins["2027-02-08"]?.status, "Clear removes the 
 // Hostile text is inert
 await setVal("#resolution", `<img src=x onerror="window.__pwn=1">`); await setVal("#wk-note", `<script>window.__pwn=1</script>`); await sleep(200);
 check(await ev(`!window.__pwn && !document.querySelector(".planner img, .planner script, .print-sheet img, .print-sheet script")`), "markup typed into the fields stays plain text (screen and print sheet)");
-await setVal("#resolution", "Read one book a month");
+await setVal("#resolution", "Read twelve books this year");
 
 // Persistence
 await openFresh(); await clickText("Read more books"); await setVal("#start", "2027-01-04"); await setVal("#end", "2027-03-28");
 await ev(`document.querySelector('input[name="wk-status"][value="partly"]').click()`); await setVal("#wk-note", "Slow week.");
 await ev(`document.querySelectorAll(".mile input[type=checkbox]")[1].click()`);
 await open(BASE); await sleep(300);
-check((await val("#resolution")) === "Read one book a month" && (await val("#start")) === "2027-01-04" && (await val("#wk-note")) === "Slow week." && await ev(`document.querySelectorAll(".mile input[type=checkbox]")[1].checked`), "the plan, dates, check-in note and milestone tick are restored after a reload");
+check((await val("#resolution")) === "Read twelve books this year" && (await val("#start")) === "2027-01-04" && (await val("#wk-note")) === "Slow week." && await ev(`document.querySelectorAll(".mile input[type=checkbox]")[1].checked`), "the plan, dates, check-in note and milestone tick are restored after a reload");
 check((await text(".planner")).includes("Restored from your last visit") && (await text(".planner")).includes("never sent anywhere"), "the saved-on-device notice is visible and accurate");
 for (const bad of ["{not json", "null", '{"v":1,"plan":{"resolution":123,"checkins":"x"}}', '{"v":2,"plan":{}}']) {
   await ev(`localStorage.setItem(${JSON.stringify(KEY)}, ${JSON.stringify(bad)})`); await open(BASE); await sleep(250);
-  check(await ev(`document.getElementById("resolution").value === "" && !!document.querySelector(".strip")`), "damaged saved data is ignored: " + bad.slice(0, 20));
+  check(await ev(`["", "Read one book a month"].includes(document.getElementById("resolution").value) && !!document.querySelector(".strip")`), "damaged saved data is ignored: " + bad.slice(0, 20));
 }
 // Clear this plan
 await openFresh(); await clickText("Save for a trip");
 await clickText("Clear this plan");
 check(await ev(`!!document.querySelector('[role=alertdialog]')`) && (await val("#resolution")) === "Save for a weekend trip", "Clear this plan asks first");
 await clickText("Clear my plan"); await sleep(200);
-check((await stored()) === null && (await val("#resolution")) === "" && (await text(".status")).length >= 0, "clearing wipes storage and the form");
+check((await stored()) === null && (await val("#resolution")) === "Read one book a month" && (await text(".status")).length >= 0, "clearing wipes storage and the form back to the sample text");
 await open(BASE); await sleep(250);
-check((await val("#resolution")) === "" && (await stored()) === null, "after clearing and reloading, nothing comes back");
+check((await val("#resolution")) === "Read one book a month" && (await stored()) === null, "after clearing and reloading, nothing comes back");
 
 // Storage blocked
 const blocker = await send("Page.addScriptToEvaluateOnNewDocument", { source: `Object.defineProperty(window, "localStorage", { get() { throw new DOMException("blocked", "SecurityError"); } });` });
@@ -275,7 +273,7 @@ for (const [label, [w, h]] of [["a4", A4], ["letter", LETTER]]) {
   const p = await pdf(`plan-${label}`, w, h);
   if (pdfTools) {
     check(p.pages <= 3, `${label}: the 52-week plan prints on 3 pages or fewer (${p.pages}; ${p.size})`);
-    check(p.text.includes("Fresh Start Plan") && p.text.includes("Read one book a month") && p.text.includes("Specific") && p.text.includes("Time-bound") && p.text.includes("Three milestones") && p.text.includes("Book") || p.text.includes("Finish book one"), `${label}: PDF has the title, resolution, SMART rows and milestones`);
+    check(p.text.includes("Fresh Start Plan") && p.text.includes("Read twelve books this year") && p.text.includes("Specific") && p.text.includes("Time-bound") && p.text.includes("Three milestones") && p.text.includes("One book finished"), `${label}: PDF has the title, resolution, SMART rows and milestones`);
     check(p.text.includes("Weekly check-in") && p.text.includes("Jan 1 to Jan 7") && p.text.includes("Dec 24 to Dec 30") && p.text.includes("Finished chapter four."), `${label}: PDF has all 52 weeks and the saved note`);
     check(!p.text.includes("Print the plan") && !p.text.includes("Start from an example") && !p.text.includes("Skip to content") && !p.text.includes("A few things to look at"), `${label}: PDF has none of the screen controls`);
     check(p.text.replace(/\s+/g, " ").includes(CONFIG.disclaimer), `${label}: PDF carries the as-is disclaimer`);
@@ -304,7 +302,7 @@ const mani = await ev(`fetch(document.querySelector('link[rel="manifest"]').href
 check(mani.name === "Fresh Start Planner" && mani.display === "standalone" && mani.icons.length === 4, "manifest loads with name, display and four icons");
 const iconsOk = await ev(`Promise.all(${JSON.stringify(mani.icons.map((i) => i.src))}.map(s => fetch(new URL(s, document.querySelector('link[rel="manifest"]').href)).then(r => r.ok && r.headers.get("content-type") === "image/png")))`);
 check(iconsOk.every(Boolean), "all four manifest icons load as PNG");
-check(await ev(`document.querySelector('meta[name="theme-color"]')?.content.toLowerCase() === "#2f4b8a"`), "theme color meta matches the accent");
+check(await ev(`document.querySelector('meta[name="theme-color"]')?.content.toLowerCase() === "#1e7430"`), "theme color meta matches the accent");
 check(await ev(`document.querySelector('meta[property="og:image"]')?.content.endsWith("/og/og.png")`), "OG image tag points at /og/og.png");
 await sleep(1500);
 check(await ev(`navigator.serviceWorker.getRegistration().then(r => !!(r && r.active))`), "service worker is active");

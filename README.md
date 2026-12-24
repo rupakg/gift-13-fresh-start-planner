@@ -13,19 +13,18 @@ Try it: [Fresh Start Planner](https://gift-13-fresh-start-planner.vercel.app/)
 ## How to use
 
 1. Optional. Under **Start from an example**, press one (such as **Read more books**, **Learn an instrument**, **Start a blog** or **Go to the gym**) to fill the fields with a sample plan, then change the words to fit. If a plan is already there, confirm with **Replace my plan** or press **Keep my plan**.
-2. Under **Write your resolution**, type the goal in **My resolution, in one sentence**, then fill **Specific**, **Measurable**, **Achievable** and **Relevant**.
+2. Under **Write your resolution**, edit the sample text in the boxes, or type over it. Start with **My resolution, in one sentence**, then fill **My resolution, in one sentence**, then fill **Specific**, **Measurable**, **Achievable** and **Relevant**.
 3. Under **Time-bound**, pick a **Start date** and **End date**, or set a **Start date** and press **8 weeks**, **12 weeks** or **16 weeks**.
 4. Under **Set three milestones**, type **Milestone 1**, **Milestone 2** and **Milestone 3**, each with an optional **Due date**. Press **Space the dates evenly** to spread them across the plan. Tick a milestone when it is done.
 5. Under **Check in each week**, set **Habits start on** to the day the habits kick in (it starts as Jan 1, 2027). Week 1 begins on that date and the 52 weeks in the strip run from there, whatever the plan's end date is. Pick a week from the strip (or **Go to this week**), choose **On track**, **Partly** or **Off track** under **How did this week go?**, and add **One line about the week** if wanted. **Previous week** and **Next week** move along the plan.
 6. **Where you are** shows weeks checked in out of 52, how many were on track, and milestones done.
 7. Under **Print, copy or save**, press **Print the plan** for a printable sheet with the 52-week table (A4 or Letter). With nothing written, it prints as a blank worksheet to fill in by hand. **Copy as text** copies the plan as plain text.
 8. Under **Back up or move your plan**, press **Export JSON** to save a copy and **Import JSON** to load a saved copy (after confirming that it replaces the current plan).
-9. Read **A few things to look at** at the bottom for gentle nudges, such as a goal that is hard to measure.
-10. **Clear this plan** removes everything from this browser after one more confirmation.
+9. **Clear this plan** removes everything from this browser after one more confirmation.
 
 ## Stack
 
-Next.js (static export), React and TypeScript from the series template, with the shared Playing Santa tokens and footer. No backend, no database, no third-party scripts, no API keys, system fonts only. The plan logic is a small pure engine (`lib/plan.mjs`) with date helpers (`lib/dates.mjs`), sample plans (`lib/examples.mjs`) and storage (`lib/store.mjs`). The plan is stored in `localStorage` under `fresh-start-planner.plan.v1`. A note beside any goal that mentions health or weight points to a qualified professional and gives no advice. A web app manifest (`public/manifest.webmanifest`) makes the app installable, and a service worker (`public/sw.js`) keeps the page for offline use. Motion uses transform and opacity only and is off under reduced motion. Print output comes from a dedicated print sheet (`components/PrintSheet.tsx`).
+Next.js (static export), React and TypeScript from the series template, with the shared Playing Santa tokens and footer. No backend, no database, no third-party scripts, no API keys, system fonts only. The plan logic is a small pure engine (`lib/plan.mjs`) with date helpers (`lib/dates.mjs`), sample plans (`lib/examples.mjs`) and storage (`lib/store.mjs`). The plan is stored in `localStorage` under `fresh-start-planner.plan.v1`. A note under the Write your resolution heading, shown when a goal mentions health or weight, points to a qualified professional and gives no advice. A web app manifest (`public/manifest.webmanifest`) makes the app installable, and a service worker (`public/sw.js`) keeps the page for offline use. Motion uses transform and opacity only and is off under reduced motion. Print output comes from a dedicated print sheet (`components/PrintSheet.tsx`).
 
 ## Run it
 

@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { config } from "../lib/gift";
 import { localDate, addDays, daysBetween, formatLong } from "../lib/dates.mjs";
 import {
-  emptyPlan, sanitizePlan, isBlank, planFromExample, weeksFor, currentWeek, habitStartOf, rekeyCheckins, spanWeeks, CHECKIN_WEEKS, summary, nudges, mentionsHealth, suggestMilestoneDates,
+  emptyPlan, sanitizePlan, isBlank, planFromExample, weeksFor, currentWeek, habitStartOf, rekeyCheckins, spanWeeks, CHECKIN_WEEKS, summary, mentionsHealth, suggestMilestoneDates,
   planToText, exportJson, exportFileName, parseImport, dateIssue, SMART_FIELDS, STATUSES, LIMITS, HEALTH_NOTE,
 } from "../lib/plan.mjs";
 import { EXAMPLES } from "../lib/examples.mjs";
@@ -54,7 +54,6 @@ export default function Planner() {
 
   const weeks = useMemo(() => weeksFor(plan), [plan]);
   const sum = useMemo(() => summary(plan, today), [plan, today]);
-  const tips = useMemo(() => nudges(plan), [plan]);
   const health = useMemo(() => mentionsHealth(plan), [plan]);
   const cw = useMemo(() => currentWeek(plan, today), [plan, today]);
   const selIndex = Math.min(sel, Math.max(0, weeks.length - 1));
@@ -168,16 +167,18 @@ export default function Planner() {
 
         <form className="card form" onSubmit={(e) => e.preventDefault()} aria-labelledby="smart-title">
           <h2 id="smart-title"><span className="step">1</span> Write your resolution</h2>
+          <p className="help">Start with one sentence for the resolution. It can be rough. These are suggestions to adapt, a starting point and not a verdict.</p>
+          {health && <p className="notice" id="health-note">{HEALTH_NOTE}</p>}
           <div className="field">
             <label htmlFor="resolution">My resolution, in one sentence</label>
-            <input id="resolution" type="text" autoComplete="off" maxLength={LIMITS.resolution} placeholder="Read one book a month" value={plan.resolution} onChange={(e) => setText("resolution")(e.target.value)} />
+            <input id="resolution" type="text" autoComplete="off" maxLength={LIMITS.resolution} value={plan.resolution} onChange={(e) => setText("resolution")(e.target.value)} />
           </div>
           <p className="help">Now make it SMART: Specific, Measurable, Achievable, Relevant and Time-bound. Each box is a short prompt, and rough is fine.</p>
           {SMART_FIELDS.map((f) => (
             <div className="field" key={f.id}>
               <label htmlFor={f.id}><span className="letter">{f.letter}</span> {f.name}</label>
               <p className="help" id={`${f.id}-help`}>{f.prompt}</p>
-              <textarea id={f.id} rows={2} maxLength={LIMITS.field} aria-describedby={`${f.id}-help`} placeholder={f.placeholder} value={plan[f.id as Textual]} onChange={(e) => setText(f.id as Textual)(e.target.value)} />
+              <textarea id={f.id} rows={2} maxLength={LIMITS.field} aria-describedby={`${f.id}-help`} value={plan[f.id as Textual]} onChange={(e) => setText(f.id as Textual)(e.target.value)} />
             </div>
           ))}
           <fieldset className="field dates">
@@ -203,7 +204,7 @@ export default function Planner() {
                 <label className="tap-row done-row"><input type="checkbox" checked={m.done} onChange={(e) => setMilestone(i, { done: e.target.checked })} /><span className="visually-hidden">Milestone {i + 1} done</span></label>
                 <div className="mile-body">
                   <label htmlFor={`m-title-${i}`}>Milestone {i + 1}</label>
-                  <input id={`m-title-${i}`} type="text" autoComplete="off" maxLength={LIMITS.milestone} placeholder={["Finish book one", "Halfway there", "Done"][i]} value={m.title} onChange={(e) => setMilestone(i, { title: e.target.value })} />
+                  <input id={`m-title-${i}`} type="text" autoComplete="off" maxLength={LIMITS.milestone} value={m.title} onChange={(e) => setMilestone(i, { title: e.target.value })} />
                   <label htmlFor={`m-due-${i}`} className="opt-label">Due date <span className="opt">(optional)</span></label>
                   <input id={`m-due-${i}`} type="date" value={m.due} onChange={(e) => setMilestone(i, { due: e.target.value })} />
                 </div>
@@ -300,15 +301,6 @@ export default function Planner() {
             {canSave ? <>Your plan stays on this device, in this browser, and is never sent anywhere. {restored && "Restored from your last visit. "}Clearing your browser data removes it, so export a copy you want to keep.</> : <>Saving is turned off in this browser (private mode, for example), so your plan will be gone when you close the page. Export it to keep a copy. It is never sent anywhere.</>}
           </p>
           <button type="button" className="btn btn--ghost" onClick={() => setConfirm({ kind: "reset" })}>Clear this plan</button>
-        </section>
-
-        <section className="tips-plain" aria-labelledby="tips-title">
-          <h2 id="tips-title">A few things to look at</h2>
-          {tips.length === 0 ? <p className="help">Nothing to flag. These checks are simple rules, so they can miss things. You know your plan best.</p> : (
-            <ul className="tip-list">{tips.map((t) => <li key={t.id}>{t.text}</li>)}</ul>
-          )}
-          {health && <p className="notice" id="health-note">{HEALTH_NOTE}</p>}
-          <p className="help">These are suggestions to adapt, a starting point and not a verdict.</p>
         </section>
 
         <aside className="card sibling" aria-label="More from the series">

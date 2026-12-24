@@ -1,12 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  emptyPlan, sanitizePlan, isBlank, planFromExample, dateIssue, suggestMilestoneDates, weeksFor, currentWeek, rekeyCheckins, spanWeeks, habitStartOf,
+  emptyPlan, sanitizePlan, isBlank, planFromExample, dateIssue, suggestMilestoneDates, weeksFor, currentWeek, rekeyCheckins, DEFAULT_TEXT, withoutSamples, spanWeeks, habitStartOf,
   summary, nudges, mentionsHealth, planToText, exportJson, exportFileName, parseImport, LIMITS, STATUSES,
 } from "../lib/plan.mjs";
 import { EXAMPLES } from "../lib/examples.mjs";
 
-const plan = (over = {}) => sanitizePlan({ ...emptyPlan("2027-01-04"), habitStart: "2027-01-04", ...over });
+const BLANK = { resolution: "", specific: "", measurable: "", achievable: "", relevant: "", milestones: [0, 1, 2].map(() => ({ title: "", due: "", done: false })) };
+const plan = (over = {}) => sanitizePlan({ ...emptyPlan("2027-01-04"), ...BLANK, habitStart: "2027-01-04", ...over });
 
 test("emptyPlan starts on the given day and ends on the last day of week 12", () => {
   const p = emptyPlan("2027-01-04");
@@ -178,12 +179,12 @@ test("every example is complete, ordered, in range and passes its own nudges", (
     assert.equal(mentionsHealth(p), ex.id === "gym", ex.id); // the gym example shows the neutral note
     assert.equal(p.milestones[2].due, p.end, ex.id);
   }
-  assert.equal(planFromExample("nope", "2027-01-04").resolution, "");
+  assert.equal(planFromExample("nope", "2027-01-04").resolution, DEFAULT_TEXT.resolution); // unknown id gives the starting plan
 });
 
 test("nudges: each rule fires on its own case", () => {
   const ids = (p) => nudges(p).map((n) => n.id);
-  assert.deepEqual(ids(emptyPlan("2027-01-04")), ["resolution"]);
+  assert.deepEqual(ids(plan()), ["resolution"]);
   assert.ok(ids(plan({ resolution: "Be better with money" })).includes("vague"));
   assert.ok(!ids(plan({ resolution: "Save $50 more each week" })).includes("vague")); // has a number
   assert.ok(ids(plan({ resolution: "Read", specific: "Read books" })).includes("specific"));
@@ -257,4 +258,19 @@ test("export file name", () => {
 
 test("statuses are the three used in the UI", () => {
   assert.deepEqual(STATUSES.map((s) => s.label), ["On track", "Partly", "Off track"]);
+});
+
+test("a new plan starts with editable sample text that counts as blank until changed", () => {
+  const p = emptyPlan("2027-01-04");
+  assert.equal(p.resolution, "Read one book a month");
+  assert.equal(p.specific, DEFAULT_TEXT.specific);
+  assert.deepEqual(p.milestones.map((m) => m.title), ["Finish book one", "Halfway there", "Done"]);
+  assert.equal(isBlank(p), true);
+  assert.equal(isBlank({ ...p, resolution: "Learn to knit" }), false);
+  assert.equal(isBlank({ ...p, milestones: p.milestones.map((m, i) => (i === 1 ? { ...m, done: true } : m)) }), false);
+  const w = withoutSamples({ ...p, measurable: "20 books" });
+  assert.equal(w.resolution, "");
+  assert.equal(w.specific, "");
+  assert.equal(w.measurable, "20 books");
+  assert.deepEqual(w.milestones.map((m) => m.title), ["", "", ""]);
 });

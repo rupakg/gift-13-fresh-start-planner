@@ -1,24 +1,24 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" font-family="Helvetica, Arial, sans-serif">
   <rect width="1200" height="630" fill="#F7F6F3"/>
-  <rect width="1200" height="14" fill="#2F4B8A"/>
+  <rect width="1200" height="14" fill="#1E7430"/>
   <text x="80" y="120" font-size="26" letter-spacing="5" fill="#787774">PLAYING SANTA: GIFTS UNWRAPPED</text>
   <text x="80" y="260" font-size="96" font-weight="700" fill="#111">Fresh Start</text>
   <text x="80" y="360" font-size="96" font-weight="700" fill="#111">Planner</text>
   <text x="80" y="430" font-size="34" fill="#4a4a48">A resolution, three milestones,</text>
   <text x="80" y="476" font-size="34" fill="#4a4a48">a weekly check-in, a print view.</text>
-  <rect x="80" y="516" width="170" height="52" rx="6" fill="#2F4B8A"/>
+  <rect x="80" y="516" width="170" height="52" rx="6" fill="#1E7430"/>
   <text x="165" y="551" font-size="26" font-weight="700" fill="#fff" text-anchor="middle">Gift 13</text>
   <g transform="translate(575 90) scale(0.9)">
-    <circle cx="410" cy="150" r="140" fill="#E7EAF1"/>
+    <circle cx="410" cy="150" r="140" fill="#E4F2E6"/>
     <path d="M20 440H500" stroke="#E3E2DE" stroke-width="8" stroke-linecap="round"/>
-    <path d="M40 420C150 420 170 330 260 330S360 390 400 300 470 250 470 190" fill="none" stroke="#2F4B8A" stroke-width="9" stroke-linecap="round" stroke-dasharray="4 24"/>
-    <g fill="#fff" stroke="#2F4B8A" stroke-width="8">
+    <path d="M40 420C150 420 170 330 260 330S360 390 400 300 470 250 470 190" fill="none" stroke="#1E7430" stroke-width="9" stroke-linecap="round" stroke-dasharray="4 24"/>
+    <g fill="#fff" stroke="#1E7430" stroke-width="8">
       <circle cx="150" cy="384" r="32"/><circle cx="282" cy="334" r="32"/><circle cx="392" cy="292" r="32"/>
     </g>
-    <g font-size="34" font-weight="700" fill="#2F4B8A" text-anchor="middle">
+    <g font-size="34" font-weight="700" fill="#1E7430" text-anchor="middle">
       <text x="150" y="396">1</text><text x="282" y="346">2</text><text x="392" y="304">3</text>
     </g>
-    <path d="M470 196V80" stroke="#2F4B8A" stroke-width="9" stroke-linecap="round"/>
-    <path d="M474 84H562L534 114 562 144H474Z" fill="#2F4B8A"/>
+    <path d="M470 196V80" stroke="#1E7430" stroke-width="9" stroke-linecap="round"/>
+    <path d="M474 84H562L534 114 562 144H474Z" fill="#1E7430"/>
   </g>
 </svg>
