@@ -2,7 +2,7 @@
 
 ![Fresh Start Planner preview](og/og.png)
 
-Turn a New Year resolution into a plan. Write it in SMART fields, set three milestones, check in week by week, and print a clean one-page copy. Free, MIT licensed, provided as-is. A starting point, not a verdict, and no health, medical or weight advice.
+Turn a New Year resolution into a plan. Write it in SMART fields, set three milestones, check in week by week, and print a clean copy of the plan. Free, MIT licensed, provided as-is. A starting point, not a verdict, and no health, medical or weight advice.
 
 Part of the Playing Santa: Gifts Unwrapped series. Find every gift at the [Gifting Apps Hub](https://playing-santa-hub.vercel.app/).
 
@@ -13,12 +13,12 @@ Try it: [Fresh Start Planner](https://gift-13-fresh-start-planner.vercel.app/)
 ## How to use
 
 1. Optional. Under **Start from an example**, press one (such as **Read more books**, **Learn an instrument**, **Start a blog** or **Go to the gym**) to fill the fields with a sample plan, then change the words to fit. If a plan is already there, confirm with **Replace my plan** or press **Keep my plan**.
-2. Under **Write your resolution**, edit the sample text in the boxes, or type over it. Start with **My resolution, in one sentence**, then fill **My resolution, in one sentence**, then fill **Specific**, **Measurable**, **Achievable** and **Relevant**.
+2. Under **Write your resolution**, edit the sample text in the boxes, or type over it. Start with **My resolution, in one sentence**, then fill **Specific**, **Measurable**, **Achievable** and **Relevant**.
 3. Under **Time-bound**, pick a **Start date** and **End date**, or set a **Start date** and press **8 weeks**, **12 weeks** or **16 weeks**.
 4. Under **Set three milestones**, type **Milestone 1**, **Milestone 2** and **Milestone 3**, each with an optional **Due date**. Press **Space the dates evenly** to spread them across the plan. Tick a milestone when it is done.
 5. Under **Check in each week**, set **Habits start on** to the day the habits kick in (it starts as Jan 1, 2027). Week 1 begins on that date and the 52 weeks in the strip run from there, whatever the plan's end date is. Pick a week from the strip (or **Go to this week**), choose **On track**, **Partly** or **Off track** under **How did this week go?**, and add **One line about the week** if wanted. **Previous week** and **Next week** move along the plan.
 6. **Where you are** shows weeks checked in out of 52, how many were on track, and milestones done.
-7. Under **Print, copy or save**, press **Print the plan** for a printable sheet with the 52-week table (A4 or Letter). With nothing written, it prints as a blank worksheet to fill in by hand. **Copy as text** copies the plan as plain text.
+7. Under **Print, copy or save**, press **Print the plan** for a printable sheet (about 3 pages) with the 52-week table (A4 or Letter). With nothing written, it prints as a blank worksheet to fill in by hand. **Copy as text** copies the plan as plain text.
 8. Under **Back up or move your plan**, press **Export JSON** to save a copy and **Import JSON** to load a saved copy (after confirming that it replaces the current plan).
 9. **Clear this plan** removes everything from this browser after one more confirmation.
 
