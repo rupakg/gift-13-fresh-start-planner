@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { config } from "../lib/gift";
 import { localDate, addDays, daysBetween, formatLong } from "../lib/dates.mjs";
 import {
-  emptyPlan, sanitizePlan, isBlank, planFromExample, weeksFor, currentWeek, summary, nudges, mentionsHealth, suggestMilestoneDates,
+  emptyPlan, sanitizePlan, isBlank, planFromExample, weeksFor, currentWeek, habitStartOf, spanWeeks, CHECKIN_WEEKS, summary, nudges, mentionsHealth, suggestMilestoneDates,
   planToText, exportJson, exportFileName, parseImport, dateIssue, SMART_FIELDS, STATUSES, LIMITS, HEALTH_NOTE,
 } from "../lib/plan.mjs";
 import { EXAMPLES } from "../lib/examples.mjs";
@@ -40,7 +40,7 @@ export default function Planner() {
     setCanSave(storage !== null);
     const saved = loadPlan(storage);
     const p = saved ?? emptyPlan(t);
-    if (saved) { setRestored(true); if (!p.start && !p.end) { const d = emptyPlan(t); p.start = d.start; p.end = d.end; } } // a saved plan with no dates gets the default dates
+    if (saved) { setRestored(true); if (!p.start && !p.end) { const d = emptyPlan(t); p.start = d.start; p.end = d.end; p.habitStart = d.habitStart; } } // a saved plan with no dates gets the default dates
     setPlan(p);
     const cw = currentWeek(p, t);
     setSel(cw.index);
@@ -64,8 +64,9 @@ export default function Planner() {
   const clearStatus = () => { setStatus(""); setDataStatus(""); setFallback(false); };
   const update = (patch: Partial<Plan>) => {
     const next = { ...plan, ...patch };
+    if ("start" in patch && !("habitStart" in patch) && (!plan.habitStart || plan.habitStart === plan.start)) next.habitStart = next.start; // habits follow the start date until set on their own
     setPlan(next);
-    if ("start" in patch || "end" in patch) setSel(currentWeek(next, today).index); // new dates, so show this week of the new plan
+    if ("start" in patch || "habitStart" in patch) setSel(currentWeek(next, today).index); // new dates, so show this week of the new plan
     clearStatus();
   };
   const setText = (k: Textual) => (v: string) => update({ [k]: v } as Partial<Plan>);
@@ -188,7 +189,7 @@ export default function Planner() {
             <div className="chip-row" role="group" aria-label="Set the length">
               {[8, 12, 16].map((n) => <button key={n} type="button" className="chipbtn" onClick={() => setEnd(n)} disabled={!plan.start}>{n} weeks</button>)}
             </div>
-            <p id="date-issue" className="issue" role="status">{dIssue ?? `${plural(weeks.length, "week", "weeks")}, ${formatLong(plan.start)} to ${formatLong(plan.end)}.`}</p>
+            <p id="date-issue" className="issue" role="status">{dIssue ?? `${plural(spanWeeks(plan), "week", "weeks")}, ${formatLong(plan.start)} to ${formatLong(plan.end)}.`}</p>
           </fieldset>
         </form>
 
@@ -222,10 +223,15 @@ export default function Planner() {
 
         <section className="card" aria-labelledby="week-title">
           <h2 id="week-title"><span className="step">3</span> Check in each week</h2>
-          {!week ? <p className="help">Set a valid start and end date above and the weeks appear here.</p> : (
+          <div className="field">
+            <label htmlFor="habit-start">Habits start on</label>
+            <input id="habit-start" type="date" value={plan.habitStart} onChange={(e) => update({ habitStart: e.target.value })} aria-describedby="habit-start-help" />
+            <p id="habit-start-help" className="help">The day your habits kick in. The {CHECKIN_WEEKS} check-in weeks below count from the Monday of that week.</p>
+          </div>
+          {!week ? <p className="help">Pick a date for Habits start on, or a start date above, and the {CHECKIN_WEEKS} weeks appear here.</p> : (
             <>
               <p className="help">
-                {planState === "before" ? `Your plan starts ${formatLong(plan.start)}. You can fill in weeks as they come. ` : planState === "after" ? "Your plan has ended. Look back over the weeks, then write the next plan. " : ""}
+                {planState === "before" ? `Your habits start ${formatLong(habitStartOf(plan))}. You can fill in weeks as they come. ` : planState === "after" ? `Your ${CHECKIN_WEEKS} weeks have ended. Look back over them, then write the next plan. ` : ""}
                 Once a week, pick how it went and write one line. Weeks with a mark are checked in.
               </p>
               <div className="strip" role="group" aria-label="Weeks of the plan">

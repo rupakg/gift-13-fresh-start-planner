@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  emptyPlan, sanitizePlan, isBlank, planFromExample, dateIssue, suggestMilestoneDates, weeksFor, currentWeek,
+  emptyPlan, sanitizePlan, isBlank, planFromExample, dateIssue, suggestMilestoneDates, weeksFor, currentWeek, spanWeeks, habitStartOf,
   summary, nudges, mentionsHealth, planToText, exportJson, exportFileName, parseImport, LIMITS, STATUSES,
 } from "../lib/plan.mjs";
 import { EXAMPLES } from "../lib/examples.mjs";
@@ -13,7 +13,9 @@ test("emptyPlan starts on the given day and ends on the last day of week 12", ()
   assert.equal(p.start, "2027-01-04");
   assert.equal(p.end, "2027-03-28"); // 83 days later, a Sunday
   assert.equal(p.milestones.length, 3);
-  assert.equal(weeksFor(p).length, 12);
+  assert.equal(spanWeeks(p), 12);
+  assert.equal(p.habitStart, "2027-01-04");
+  assert.equal(weeksFor(p).length, 52);
   assert.equal(emptyPlan("not a date").start, "");
 });
 
@@ -32,26 +34,42 @@ test("milestone dates, hand-verified", () => {
 
 test("weeksFor: Monday starts, labels, across the March daylight-saving change", () => {
   const w = weeksFor(plan());
-  assert.equal(w.length, 12);
+  assert.equal(w.length, 52);
   assert.equal(w[0].start, "2027-01-04");
   assert.equal(w[0].range, "Jan 4 to Jan 10");
   assert.equal(w[10].start, "2027-03-15"); // the week after the 2027-03-14 change
   assert.equal(w[11].end, "2027-03-28");
+  assert.equal(w[51].start, "2027-12-27");
+  assert.equal(w[51].end, "2028-01-02");
   assert.ok(w.every((x) => new Date(x.start + "T00:00:00Z").getUTCDay() === 1));
 });
 
-test("weeksFor: a Wednesday start gets a Monday-based first week and 13 weeks", () => {
-  const p = plan({ start: "2027-01-06", end: "2027-03-30" });
+test("weeksFor: counts 52 weeks from the habit start, a Wednesday gets a Monday-based first week", () => {
+  const p = plan({ habitStart: "2027-01-06" });
   const w = weeksFor(p);
   assert.equal(w[0].start, "2027-01-04");
-  assert.equal(w.length, 13);
-  assert.equal(w[12].start, "2027-03-29");
+  assert.equal(w.length, 52);
+  assert.equal(w[51].start, "2027-12-27");
 });
 
-test("weeksFor: one-day plan and invalid dates", () => {
-  assert.equal(weeksFor(plan({ start: "2027-01-04", end: "2027-01-05" })).length, 1);
-  assert.deepEqual(weeksFor(plan({ end: "2027-01-01" })), []);
-  assert.deepEqual(weeksFor(plan({ start: "" })), []);
+test("weeksFor: the habit start sets the schedule, not the plan dates", () => {
+  const p = plan({ habitStart: "2027-02-10" });
+  assert.equal(weeksFor(p)[0].start, "2027-02-08");
+  assert.equal(habitStartOf(p), "2027-02-10");
+});
+
+test("weeksFor: falls back to the plan start, and is empty with no date at all", () => {
+  assert.equal(habitStartOf(plan({ habitStart: "" })), "2027-01-04");
+  assert.equal(weeksFor(plan({ habitStart: "" })).length, 52);
+  assert.deepEqual(weeksFor(plan({ start: "", habitStart: "" })), []);
+  assert.equal(weeksFor(plan({ end: "2027-01-01" })).length, 52); // a bad end date does not hide the check-ins
+});
+
+test("spanWeeks counts the weeks the plan dates touch", () => {
+  assert.equal(spanWeeks(plan()), 12);
+  assert.equal(spanWeeks(plan({ start: "2027-01-06", end: "2027-03-30" })), 13);
+  assert.equal(spanWeeks(plan({ start: "2027-01-04", end: "2027-01-05" })), 1);
+  assert.equal(spanWeeks(plan({ end: "2027-01-01" })), 0);
 });
 
 test("dateIssue", () => {
@@ -68,11 +86,13 @@ test("currentWeek", () => {
   assert.deepEqual(currentWeek(p, "2027-01-03"), { state: "before", index: 0 });
   assert.deepEqual(currentWeek(p, "2027-01-04"), { state: "during", index: 0 });
   assert.deepEqual(currentWeek(p, "2027-02-10"), { state: "during", index: 5 }); // Wed, week of Feb 8
-  assert.deepEqual(currentWeek(p, "2027-03-28"), { state: "during", index: 11 });
-  assert.deepEqual(currentWeek(p, "2027-03-29"), { state: "after", index: 11 });
-  assert.deepEqual(currentWeek(plan({ start: "" }), "2027-02-10"), { state: "none", index: 0 });
-  // plan starting mid-week: today in the first partial week
-  assert.deepEqual(currentWeek(plan({ start: "2027-01-06", end: "2027-03-30" }), "2027-01-04"), { state: "before", index: 0 });
+  assert.deepEqual(currentWeek(p, "2027-03-29"), { state: "during", index: 12 }); // past the plan end, still inside the 52 weeks
+  assert.deepEqual(currentWeek(p, "2028-01-02"), { state: "during", index: 51 });
+  assert.deepEqual(currentWeek(p, "2028-01-03"), { state: "after", index: 51 });
+  assert.deepEqual(currentWeek(plan({ start: "" , habitStart: "" }), "2027-02-10"), { state: "none", index: 0 });
+  // habits start mid-week: today before that day is "before"
+  assert.deepEqual(currentWeek(plan({ habitStart: "2027-01-06" }), "2027-01-04"), { state: "before", index: 0 });
+  assert.deepEqual(currentWeek(plan({ habitStart: "2027-06-01" }), "2027-02-10"), { state: "before", index: 0 });
 });
 
 test("summary counts check-ins, milestones and days left", () => {
@@ -83,7 +103,7 @@ test("summary counts check-ins, milestones and days left", () => {
   const s = summary(p, "2027-03-18");
   assert.deepEqual(s.counts, { on: 1, partly: 1, off: 1 });
   assert.equal(s.weeksChecked, 3);
-  assert.equal(s.weeksTotal, 12);
+  assert.equal(s.weeksTotal, 52);
   assert.equal(s.milestonesTotal, 2); // untitled milestones are not counted
   assert.equal(s.milestonesDone, 1);
   assert.equal(s.daysLeft, 10);
@@ -190,7 +210,9 @@ test("planToText is hand-checked", () => {
   assert.ok(t.includes("[x] 1. Book one (by Feb 1, 2027)"));
   assert.ok(t.includes("[ ] 2. Book two"));
   assert.ok(t.includes("[ ] 3. -"));
-  assert.ok(t.includes("Weekly check-ins (1 of 12)"));
+  assert.ok(t.includes("Habits start: Jan 4, 2027"));
+  assert.ok(t.includes("Weekly check-ins (1 of 52)"));
+  assert.ok(t.includes("Week 52 (Dec 27 to Jan 2): not yet"));
   assert.ok(t.includes("Week 1 (Jan 4 to Jan 10): On track. Started"));
   assert.ok(t.includes("Week 2 (Jan 11 to Jan 17): not yet"));
 });
