@@ -1,19 +1,23 @@
-import { gift } from "../lib/gift";
-import FadeRise from "../components/FadeRise";
-import DataAsOf from "../components/DataAsOf";
+import { gift, config } from "../lib/gift";
+import Trail from "../components/Trail";
+import Planner from "../components/Planner";
 import ShareButton from "../components/ShareButton";
-import sample from "../data/sample.json";
 
 export default function Page() {
   return (
     <>
-      <FadeRise as="h1">{gift.name}</FadeRise>
-      <FadeRise index={1}>
-        <p>REPLACE: what this gift does, in a sentence or two.</p>
-      </FadeRise>
-      {/* App content goes here */}
-      <DataAsOf date={sample.dataAsOf} />
-      <ShareButton title={gift.name} />
+      <section className="hero screen-only">
+        <div className="hero-text">
+          <p className="eyebrow">{config.seriesName}</p>
+          <h1 className="fx-fade-rise">{gift.name}</h1>
+          <p className="lead fx-fade-rise" style={{ ["--i" as string]: 1 }}>
+            Turn a resolution into a plan you can follow. Write it as five clear parts, set three milestones, check in once a week and print the whole thing. Free, private and kept on your device.
+          </p>
+        </div>
+        <div className="hero-art fx-fade-rise" style={{ ["--i" as string]: 2 }}><Trail /></div>
+      </section>
+      <Planner />
+      <div className="screen-only"><ShareButton title={gift.name} /></div>
     </>
   );
 }
