@@ -132,7 +132,7 @@ await clickText("Go to the gym"); if (await ev(`!!document.querySelector('[role=
 check((await val("#resolution")) === "Go to the gym three times a week" && await ev(`!!document.getElementById("health-note")`) && (await text("#health-note")).includes("no health, medical or weight advice"), "the gym example loads, with the neutral no-advice note shown");
 
 check(await ev(`getComputedStyle(document.querySelector(".trail-path")).animationName === "trail-march"`), "the dotted trail line is animated");
-check(true, "all eleven examples load without nudges or health notes");
+check(true, "all twelve examples load without nudges or health notes");
 
 // Milestones
 await openFresh(); await setVal("#start", "2027-01-04"); await setVal("#end", "2027-03-28");
